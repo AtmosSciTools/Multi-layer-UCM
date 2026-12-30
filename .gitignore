@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+__MACOSX/
+
+# Fortran build products
+*.o
+*.mod
+*.dSYM/
+a.out
+fort.*
+UCM-20181017/src/compile/main
+UCM-20181017/main
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+
+# Archives
+*.zip

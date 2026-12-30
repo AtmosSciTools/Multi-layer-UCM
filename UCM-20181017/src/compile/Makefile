@@ -9,8 +9,21 @@
 #-check nopower -fpe0  -traceback -g  -O0
 
 FC = gfortran
-#FCFLAGS = -I${NETCDF}/include
-FCFLAGS = -I/usr/local/include
+# netCDF-Fortran flags: taken from nf-config when available,
+# otherwise from $NETCDF (e.g. export NETCDF=/usr/local)
+NF_CONFIG := $(shell command -v nf-config 2>/dev/null)
+ifneq ($(NF_CONFIG),)
+  NC_INC  := $(shell nf-config --fflags)
+  NC_LIBS := $(shell nf-config --flibs)
+  ifneq ($(shell command -v nc-config 2>/dev/null),)
+    NC_LIBS += $(shell nc-config --libs)
+  endif
+else
+  NETCDF  ?= /usr/local
+  NC_INC  := -I$(NETCDF)/include
+  NC_LIBS := -L$(NETCDF)/lib -lnetcdff -lnetcdf
+endif
+FCFLAGS = $(NC_INC)
 
 OBJS =  module_sf_ucm_vf.o \
 	module_params.o \
@@ -33,7 +46,7 @@ OBJS =  module_sf_ucm_vf.o \
 EXE = main
 
 $(EXE) : $(OBJS)
-	$(FC) -g -o $(EXE) $(FCFLAGS) $(OBJS) -L${NETCDF}/lib/ -lnetcdff #-I${NETCDF}/include
+	$(FC) -g -o $(EXE) $(FCFLAGS) $(OBJS) $(NC_LIBS)
 
 module_sf_ucm_vf.o: ../f90/module_sf_ucm_vf.f90
 	$(FC) -c $(FCFLAGS) ../f90/module_sf_ucm_vf.f90
